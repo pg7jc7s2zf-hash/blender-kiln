@@ -3,13 +3,15 @@
     blender -b --factory-startup --python examples/terrain/everest.py -- DATA_DIR
 
 Writes everest.blend and everest.glb beside the data. 1 unit = 1 km, true vertical scale,
-sea level at Z = 0 shifted so that the plinth stands on it.
+sea level at Z = 0 shifted so that the plinth stands on it. everest_ar.glb is the same block
+40 cm wide and lighter, for plugin/tools/glb_to_usdz.py to turn into an iPad or iPhone file.
 """
 import sys
 from pathlib import Path
 
 import bpy
 import numpy as np
+from mathutils import Matrix
 
 FLOOR = 4.6                                   # km above sea level: the bottom of the plinth
 PEAKS = [("Everest", 8849, 40, 120), ("Lhotse", 8516, 720, -2900),
@@ -86,6 +88,14 @@ def main():
     bpy.ops.export_scene.gltf(filepath=str(folder / "everest.glb"), export_image_format="JPEG",
                               export_jpeg_quality=88)
     print(f"{len(obj.data.polygons)} faces, " + " x ".join(f"{d:.2f}" for d in obj.dimensions) + " km")
+
+    for marker in list(obj.children):
+        bpy.data.objects.remove(marker)
+    lighter = obj.modifiers.new("lighter", "DECIMATE")
+    lighter.ratio = 0.4
+    obj.data.transform(Matrix.Scale(0.04, 4))
+    bpy.ops.export_scene.gltf(filepath=str(folder / "everest_ar.glb"), export_apply=True,
+                              export_image_format="JPEG", export_jpeg_quality=88)
 
 
 if __name__ == "__main__":

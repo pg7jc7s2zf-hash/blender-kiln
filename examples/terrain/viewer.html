@@ -7,13 +7,15 @@
 <style>
 :root{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{height:100%;overscroll-behavior:none}
+button,label{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 body{margin:0;overflow:hidden;color:#fff;font:16px/1.4 Barlow,"Segoe UI",sans-serif;background:linear-gradient(#0c2c5c,#6f9fca 75%,#a9c6dd)}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 canvas:active{cursor:grabbing}
 header{position:absolute;top:0;left:0;padding:18px 20px;pointer-events:none;text-shadow:0 1px 8px #0c2c5c}
 h1{margin:0;font-size:clamp(32px,5vw,46px);font-weight:600;line-height:1.05}
 header p{margin:6px 0 0;max-width:32ch}
+#labels{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 #labels span{position:absolute;left:0;top:0;margin-top:-13px;padding:3px 8px;border-radius:4px;background:#0b2143;font-size:14px;line-height:1.15;font-weight:600;text-align:center;white-space:nowrap;pointer-events:none}
 #labels span::after{content:"";position:absolute;left:50%;top:100%;height:13px;border-left:2px solid #0b2143}
 #labels small{display:block;font-size:13px;font-weight:500}
@@ -28,7 +30,7 @@ input{width:100%;height:28px;margin:0;accent-color:#ffd21f}
 #read{font-size:15px;font-variant-numeric:tabular-nums}
 footer small{font-size:13px;color:#bcd0e8;line-height:1.35}
 #wait{position:absolute;inset:0;display:grid;place-items:center;font-size:18px;pointer-events:none;padding:20px;text-align:center}
-@media(min-width:900px){footer{grid-template-columns:auto minmax(0,1fr);gap:8px 28px;align-items:center}footer small{grid-column:1/-1}#read{order:1}footer small{order:2}}
+@media(min-width:1200px){footer{grid-template-columns:auto minmax(0,1fr);gap:8px 28px;align-items:center}footer small{grid-column:1/-1}#read{order:1}footer small{order:2}}
 </style></head><body>
 <canvas id="view" tabindex="0" aria-label="3D model of Mount Everest. Drag to turn, scroll or pinch to zoom."></canvas>
 <div id="labels"></div>
@@ -80,7 +82,7 @@ const start=async()=>{
   scene.add(new T.Mesh(sg,new T.MeshBasicMaterial({color:new T.Color(0x0b2143).convertSRGBToLinear(),side:T.DoubleSide})));
   scene.add(new T.HemisphereLight(0xb9d4ff,0x8d93a0,.5));
   const sun=new T.DirectionalLight(0xfff0dc,.85);sun.castShadow=true;
-  sun.shadow.mapSize.set(4096,4096);sun.shadow.bias=-.0012;sun.shadow.normalBias=.03;
+  const fine=matchMedia('(pointer:coarse)').matches?2048:4096;sun.shadow.mapSize.set(fine,fine);sun.shadow.bias=-.0012;sun.shadow.normalBias=.03;
   Object.assign(sun.shadow.camera,{left:-7.5,right:7.5,top:7.5,bottom:-7.5,near:1,far:40});
   scene.add(sun,sun.target);sun.target.position.y=1.5;
   const ctl=new T.OrbitControls(cam,R.domElement);
